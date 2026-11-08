@@ -406,6 +406,35 @@
           </table>
         </div>
       </figure>
+      <h2>Where should I save the file?</h2>
+      <p>The token page states your detected device and shows matching instructions
+        for Windows, macOS or Linux, including whether your browser offers Save As
+        or a download. Mobile devices and ChromeOS get their own guidance.
+        Detection uses browser-provided hints only, can be inaccurate and does
+        not change authentication or access. If the device is unknown, the page
+        shows generic paths; use this guide for the correct destination.</p>
+      <p>Windows, macOS and Linux use the same token file. Sign in with Microsoft,
+        then choose <strong>Save file</strong> in a supported desktop Edge or Chrome
+        browser. Choose your own user folder, not a shared or source-code folder.</p>
+      <div class="table-wrap">
+        <table id="credential-paths">
+          <thead><tr><th>System</th><th>Default credential file</th></tr></thead>
+          <tbody>
+            <tr><td>Windows</td><td><code>%USERPROFILE%\.dliu_token</code></td></tr>
+            <tr><td>macOS / Linux</td><td><code>~/.dliu_token</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>On Windows, enter <code>%USERPROFILE%</code> in the Save As address bar to
+        open your profile folder. Keep the exact name <code>.dliu_token</code>,
+        including the leading dot and without a <code>.txt</code> extension.
+        If the browser offers <strong>Download file</strong> instead, move the
+        downloaded file to that folder.</p>
+      <p>If you use <strong>Copy token file</strong> and Notepad, paste the complete
+        record, choose <strong>All files</strong> and <strong>UTF-8</strong> in Save As,
+        and name it <code>.dliu_token</code>. Do not paste the token into chat or
+        a terminal command. The technical authentication guide linked below includes
+        PowerShell path checks and optional overrides.</p>
       <h2>What happens to your token?</h2>
       <div class="table-wrap">
         <table>
@@ -528,6 +557,13 @@
         <li>Real token generation, its actual lifetime, clipboard copying or saving a file.</li>
         <li>Another app's signed-in actions, permissions or changes to your content.</li>
       </ul>
+      <h2>Windows export regression</h2>
+      <p>Local automated tests check Windows and macOS/Linux save instructions,
+        the exact filename, and warnings when a browser adds a text-file extension
+        or removes the leading dot. Device-guidance tests cover desktop, mobile
+        and unknown devices, including Save As versus download instructions.
+        These are development checks, not additional
+        scheduled guest checks and not proof of a real Windows sign-in.</p>
       <p><a href="/docs/health.md">Technical version for machines (Markdown)</a></p>
     </article>
   </main>

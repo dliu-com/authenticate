@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   acquireToken, API_PERMISSIONS, createTokenDisplay,
   microsoftConfiguration, readConfiguration,
-  formatTokenFile, TOKEN_FILE_NAME,
+  exportGuidance, formatTokenFile, TOKEN_FILE_NAME,
 } from '../web/token-console.mjs';
 
 const config = {
@@ -17,6 +17,36 @@ const result = () => ({
   idToken: 'synthetic-id-token-never-export',
   expiresOn: new Date(Date.now() + 3_600_000),
   scopes: ['video.read', 'video.write'],
+});
+
+test('export guidance detects desktop and mobile devices without mistaking Android or iPad for desktops', () => {
+  for (const [navigator, expected, path] of [
+    [{ userAgentData: { platform: 'Windows' } }, 'Windows', '%USERPROFILE%'],
+    [{ platform: 'Win32' }, 'Windows', '%USERPROFILE%'],
+    [{ userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' }, 'Windows', '%USERPROFILE%'],
+    [{ platform: 'MacIntel', maxTouchPoints: 0 }, 'macOS', '~/.dliu_token'],
+    [{ platform: 'Linux x86_64' }, 'Linux', '~/.dliu_token'],
+    [{ platform: 'Linux armv8l', userAgent: 'Mozilla/5.0 (Linux; Android 15)' }, 'Android', 'Copy or save the token file.'],
+    [{ platform: 'iPhone', userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)' }, 'iPhone / iOS', 'Files'],
+    [{ platform: 'MacIntel', maxTouchPoints: 5 }, 'iPad / iPadOS', 'Files'],
+    [{ platform: 'Linux x86_64', userAgent: 'Mozilla/5.0 (X11; CrOS x86_64)' }, 'ChromeOS', 'Linux development environment'],
+    [{ userAgentData: { platform: 'Chrome OS' } }, 'ChromeOS', 'Linux development environment'],
+    [{}, 'Unknown device', 'See Docs'],
+  ]) {
+    for (const picker of [false, true]) {
+      const guidance = exportGuidance(navigator, picker);
+      assert.equal(guidance.device, expected);
+      assert(guidance.instruction.includes(path));
+      if (expected !== 'Android') assert(guidance.instruction.includes('Keep the leading dot.'));
+      assert(guidance.instruction.includes('token and UTC expiry'));
+    }
+  }
+  for (const platform of ['Win32', 'MacIntel', 'Linux x86_64']) {
+    assert.match(exportGuidance({ platform }, true).instruction, /In Save As/);
+    assert.match(exportGuidance({ platform }, false).instruction, /Download/);
+  }
+  const android = exportGuidance({ userAgentData: { platform: 'Android' } }, false);
+  assert.doesNotMatch(android.instruction, /folder|transfer|computer|leading dot|~\/|USERPROFILE/);
 });
 
 test('configuration is fixed to a single tenant and registered origin, with no durable token cache', () => {

@@ -96,3 +96,27 @@ GET and HEAD only. No cookies, Authorization header, request bodies, login,
 token acquisition, writes, load tests, S3 listing, Entra/AWS access or user-data
 operations. Never change content. A monitoring failure is not permission to
 broaden access or silently substitute an authenticated test.
+
+## Windows export regression (local development)
+
+Run `npm test` from the Auth checkout. These are local regression tests, not
+additional anonymous guest checks:
+
+- `test/token-console-docs.test.mjs` verifies the home page and human API guide
+  show `%USERPROFILE%\.dliu_token` for Windows and `~/.dliu_token` for
+  macOS/Linux. It also checks Notepad's All files / UTF-8 guidance, the exact
+  filename with no `.txt`, PowerShell lookup and the separate WSL home directory.
+- `test/token-console-ui.test.mjs` uses synthetic tokens and file handles to
+  verify the browser still suggests `.dliu_token`, writes the complete token
+  record, and warns if the actual saved name is `dliu_token` or `.dliu_token.txt`
+  without discarding the token or disabling repeat exports.
+- `test/token-console.test.mjs` checks device-specific export guidance for
+  Windows, macOS, Linux, Android, iPhone, iPad, ChromeOS and unknown devices,
+  including Save As versus download instructions. UI tests verify the detected
+  device label and Windows-specific instructions without extra network requests.
+
+These tests never sign in or touch a user's credential file. They do not prove
+Windows browser or filesystem behavior. A real Windows acceptance check requires
+a user-controlled Microsoft sign-in in Edge/Chrome, saving to the profile folder,
+checking the actual filename and confirming a trusted local client finds the file.
+Never upload that file or include its contents in screenshots or test logs.

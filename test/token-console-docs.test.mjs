@@ -72,6 +72,7 @@ test('home keeps sign-in and export simple while technical details stay in Docs'
   assert.match(html, /Keep your token private/);
   assert.doesNotMatch(html, /Kept on this page until cleared, closed or expired\./);
   assert.match(html, /~\/\.dliu_token/);
+  assert.match(html, /%USERPROFILE%\\\.dliu_token/);
   for (const id of ['sign-in', 'status', 'token-panel', 'token', 'expires', 'save', 'copy-file']) {
     assert(html.includes(`id="${id}"`), `Missing home control: ${id}`);
   }
@@ -148,10 +149,13 @@ test('docs distinguish Microsoft issuance, gateway verification, application aut
   assert.match(html, /does not guarantee a zero-cost bill/);
   assert.match(markdown, /expires_at=/);
   assert.match(markdown, /Chrome on macOS sanitizes suggested filenames/);
+  assert.match(markdown, /%USERPROFILE%\\\.dliu_token/);
+  assert.match(markdown, /Join-Path \$env:USERPROFILE/);
   assert.match(html, /Copy token file/);
   assert.match(markdown, /complete two-field record/);
   assert.match(markdown, /The file is plaintext/);
   assert.match(markdown, /chmod 600 ~\/\.dliu_token/);
+  assert.match(markdown, /PowerShell/);
   assert.match(html, /current page's JavaScript memory/);
   assert.match(html, /without\s+an application-level user-token cache/);
   assert.match(html, /Warm Lambda runtimes/);
@@ -179,11 +183,33 @@ test('Auth API docs own credential lookup and transport without duplicating app 
   assert.match(api, /<figure class="dg dg-tiers">/);
   assert.match(api, /^\s*<h2>[^<]+<\/h2>\s*<p>Machine-readable version: <a href="\/docs\/api\.md">\/docs\/api\.md<\/a><\/p>/);
   assert.equal([...api.matchAll(/<a href="\/docs\/api\.md"/g)].length, 2);
-  assert.doesNotMatch(api, /<(?:code|pre|details|script)\b|Authorization:|Cache-Control|Content-Type|expires_at=|\bJSON\b|\bGET\b|\bHEAD\b|\b[1-5]\d{2}\b|application\/json|text\/(?:html|javascript|markdown)|api\.access/);
+  assert.doesNotMatch(api, /<(?:pre|details|script)\b|Authorization:|Cache-Control|Content-Type|expires_at=|\bJSON\b|\bGET\b|\bHEAD\b|\b[1-5]\d{2}\b|application\/json|text\/(?:html|javascript|markdown)|api\.access/);
   assert.match(api, /<p><a href="\/docs\/api\.md">Technical version for machines \(Markdown\)<\/a><\/p>\s*$/);
   assert.match(api, /not live API usage/);
   assert.match(api, /https:\/\/video\.dliu\.com\/docs\/api/);
   assert.doesNotMatch(api, /Video route permissions|POST \/api\/|GET \/api\/me|GET \/api\/videos/);
+});
+
+test('Windows export guidance covers exact filenames, encoding, PowerShell and WSL without hiding other platforms', async () => {
+  const [home, docs, markdown, health] = await Promise.all([
+    source('web/index.html'), source('web/docs.html'), source('web/api.md'), source('web/health.md'),
+  ]);
+  const api = docs.match(/<article id="api" class="dl-docs">([\s\S]*?)<\/article>/)[1];
+  for (const page of [home, api, markdown]) {
+    assert(page.includes('%USERPROFILE%\\.dliu_token'));
+    assert(page.includes('~/.dliu_token'));
+  }
+  for (const text of ['Notepad', 'All files', 'UTF-8', '.txt', 'Save As']) {
+    assert(api.includes(text), `Missing human Windows guidance: ${text}`);
+    assert(markdown.includes(text), `Missing technical Windows guidance: ${text}`);
+  }
+  assert.match(markdown, /Test-Path -LiteralPath \$tokenPath/);
+  assert.match(markdown, /Join-Path \$env:USERPROFILE '\.dliu_token'/);
+  assert.match(markdown, /without BOM/);
+  assert.match(markdown, /WSL is a separate Linux environment/);
+  assert.match(health, /Windows export regression \(local development\)/);
+  assert.match(health, /test\/token-console-ui\.test\.mjs/);
+  assert.match(docs, /Windows export regression/);
 });
 
 test('security docs separate bounded live evidence, operational risks and untested identity boundaries', async () => {

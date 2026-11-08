@@ -21,6 +21,11 @@ application operation or future availability.
 
 ### Browser-only token handling
 
+- The export note states the detected device and gives Windows, macOS or Linux
+  instructions matching the browser's Save As/download capability. Mobile and
+  ChromeOS receive separate guidance, and unknown devices receive generic paths.
+  Detection uses local browser hints only, is not persisted and is not an
+  authentication or authorization decision.
 - MSAL token caching is explicitly disabled for access, ID and refresh tokens,
   with memory-only storage as a second boundary. Its cache is cleared immediately
   after each acquisition, including errors.
@@ -37,18 +42,21 @@ application operation or future availability.
   are outside this page's control. JavaScript strings cannot be guaranteed to be
   forensically erased from browser memory.
 - Saving is explicitly user-initiated: Edge/Chrome offer a native Save As dialog
-  suggesting `.dliu_token`. The user selects their home folder for `~/.dliu_token`;
-  the browser cannot force an absolute local path. Other browsers download that
+  suggesting `.dliu_token`. Save it in the current user's home folder:
+  `~/.dliu_token` on macOS/Linux or `%USERPROFILE%\.dliu_token` on Windows.
+  The browser cannot force an absolute local path. Other browsers download that
   filename for the user to move. Chrome on macOS sanitizes the suggested name
   and can strip its leading dot; users must restore the dot in Save As. The page
   still suggests `.dliu_token` and warns after saving under another name rather
   than claiming that default-file lookup will work. The plaintext file has exactly `token=` and
   `expires_at=` lines, using Microsoft's reported UTC expiry, never an ID/refresh
-  token. The site does not retain file handles, upload the file, or set POSIX
-  permissions; users can apply `chmod 600 ~/.dliu_token` locally. Pending save
-  prompts are cancelled on a new sign-in, expiry or navigation; an operation already committing may
-  finish and cannot be undone by clearing the page. Exported files deliberately
-  persist on the user's device and are not a browser token cache.
+  token. The site does not retain file handles, upload the file, or set local
+  file permissions; macOS/Linux users can apply `chmod 600 ~/.dliu_token`.
+  Windows users should keep the file in their own profile, not a shared folder.
+  Pending save prompts are cancelled on a new sign-in, expiry or navigation; an
+  operation already committing may finish and cannot be undone by clearing the
+  page. Exported files deliberately persist on the user's device and are not a
+  browser token cache.
 - **Copy token file** copies the same complete `token=` / `expires_at=` record
   as **Save file**, including Microsoft's actual UTC expiry. These are the only
   two token-panel actions; there is no raw-token copy or manual Clear button.
@@ -103,7 +111,8 @@ horizontal tabs: Architecture, Cost, Security, API and Health. The existing
 permission counts, an app-permission chart, page purposes and plain-language
 token-handling guidance. `/docs/api` and `/docs/api/` return 301 with
 `Location: /docs#api`. `/docs/api.md` is the complete machine-readable reference:
-token acquisition/export, default `~/.dliu_token` credentials, exact file format,
+token acquisition/export, the platform-default token path (`~/.dliu_token` on
+macOS/Linux or `%USERPROFILE%\.dliu_token` on Windows), exact file format,
 expiry checks, requester overrides and bearer-token transport. App-specific
 endpoints, schemas and scopes belong to each app's API guide; those guides
 require this shared authentication reference.

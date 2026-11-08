@@ -7,6 +7,43 @@ export const API_PERMISSIONS = Object.freeze([
 export const TOKEN_FILE_NAME = '.dliu_token';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+export function exportGuidance(navigator, canChooseFile) {
+  const agent = navigator.userAgent || '';
+  const platform = navigator.userAgentData?.platform || navigator.platform || '';
+  let device = 'Unknown device';
+  let instruction = 'Save as ~/.dliu_token on macOS/Linux or %USERPROFILE%\\.dliu_token on Windows. See Docs for your device.';
+  if (/iPhone|iPad|iPod/i.test(agent) ||
+      (/Mac/i.test(platform) && navigator.maxTouchPoints > 1)) {
+    device = /iPhone|iPod/i.test(agent) ? 'iPhone / iOS' : 'iPad / iPadOS';
+    instruction = 'Download .dliu_token, then use Files to move it to a private folder. To use it on a computer, transfer it privately to that computer and follow its credential-path instructions in Docs.';
+  } else if (/Android/i.test(`${platform} ${agent}`)) {
+    device = 'Android';
+    instruction = 'Copy or save the token file. Keep it private and use it only in tools you trust.';
+  } else if (/CrOS|Chrome OS/i.test(`${platform} ${agent}`)) {
+    device = 'ChromeOS';
+    instruction = 'Save .dliu_token in a private folder. If your client runs in the Linux development environment, move the file to ~/.dliu_token inside that environment.';
+  } else if (/Win/i.test(platform) || /Windows/i.test(agent)) {
+    device = 'Windows';
+    instruction = canChooseFile
+      ? 'In Save As, enter %USERPROFILE% in the address bar and save as .dliu_token, with no .txt extension.'
+      : 'Download .dliu_token, then move it to %USERPROFILE%\\.dliu_token, with no .txt extension.';
+  } else if (/Mac/i.test(`${platform} ${agent}`)) {
+    device = 'macOS';
+    instruction = canChooseFile
+      ? 'In Save As, choose your home folder and save as ~/.dliu_token. If the browser removes the leading dot, restore it in the filename.'
+      : 'Download .dliu_token, then move it to ~/.dliu_token in your home folder. If the browser removes the leading dot, restore it in the filename.';
+  } else if (/Linux/i.test(`${platform} ${agent}`)) {
+    device = 'Linux';
+    instruction = canChooseFile
+      ? 'In Save As, choose your home folder and save as ~/.dliu_token.'
+      : 'Download .dliu_token, then move it to ~/.dliu_token in your home folder.';
+  }
+  return {
+    device,
+    instruction: `${instruction}${device === 'Android' ? '' : ' Keep the leading dot.'} Save file and Copy token file include the token and UTC expiry.`,
+  };
+}
+
 export function readConfiguration(value) {
   if (!value || value.configured !== true ||
       !['tenantId', 'clientId', 'audience'].every((key) => UUID.test(value[key]))) {

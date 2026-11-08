@@ -72,7 +72,18 @@ can exercise its granted permissions, including destructive operations.
 
 ## Saving a local token file
 
-The default path is `~/.dliu_token` on the machine running the client or agent.
+The token page labels the detected device and customizes its save instructions
+for Windows, macOS and Linux, with separate mobile and ChromeOS guidance.
+It checks browser-provided platform/user-agent hints locally and whether a native
+Save As picker is available; it makes no device-detection network requests and
+does not persist those hints. This is best-effort display guidance, not a trusted
+security signal. Unknown devices see generic paths. Always follow the path for
+the machine and environment where your client actually runs.
+
+The default path is `~/.dliu_token` on macOS/Linux or
+`%USERPROFILE%\.dliu_token` on Windows, on the machine running the client or
+agent. The Node clients use the operating system's home directory on Windows,
+so no `HOME` variable or path override is required.
 The file is UTF-8 plain text containing exactly these two fields:
 
 ```text
@@ -86,16 +97,53 @@ been assigned, but actual issued-token lifetime remains unverified. The file
 contains no ID token, refresh token or password.
 
 In supported desktop Edge/Chrome, **Save file** opens a native Save As dialog
-suggesting `.dliu_token`. Choose your home folder. A website cannot silently
-choose/write your home directory. Auth does not upload the token or retain a file
-handle. Chrome on macOS sanitizes suggested filenames and can remove the leading
-dot: type it back into Save As. `dliu_token` is NOT the default `.dliu_token`.
-The page warns if the actual saved name differs.
+suggesting `.dliu_token`. Choose your home folder (on Windows, usually
+`C:\Users\<your-name>`). A website cannot silently choose/write your home
+directory. Auth does not upload the token or retain a file handle.
+Chrome on macOS sanitizes suggested filenames and can remove the leading dot: type it
+back into Save As. `dliu_token` is NOT the default `.dliu_token`. The page warns
+if the actual saved name differs.
 
 Browsers without the Save As API show **Download file** instead; move the download
 to your home folder and restore the exact name, including its leading dot.
 **Copy token file** copies the complete two-field record, including the actual
 UTC expiry, for you to paste as plain text. Copying is not saving.
+
+### Windows Save As and Notepad
+
+In the Windows Save As address bar, enter `%USERPROFILE%` to open your profile
+folder. Use the exact filename `.dliu_token`, including its leading dot and with
+no `.txt` extension. File Explorer can hide known extensions; enable
+**View > Show > File name extensions** to check the actual name.
+
+If you use **Copy token file**, paste the complete record into Notepad. In
+**Save As**, choose **All files** instead of **Text documents**, use
+**UTF-8** (without BOM), and save as `.dliu_token` in your profile folder.
+Do not choose UTF-16 or UTF-8 with BOM. Prefer Auth's **Save file** or
+**Download file** when available: these already produce the right encoding.
+Do not paste tokens into terminal commands or PowerShell history.
+
+In PowerShell, the Windows default path can be checked with:
+
+```powershell
+$tokenPath = Join-Path $env:USERPROFILE '.dliu_token'
+Test-Path -LiteralPath $tokenPath
+```
+
+The bundled Node clients use this profile folder automatically. To explicitly
+select a file, set that application's token-file override to an absolute path,
+for example:
+
+```powershell
+$env:FILES_API_TOKEN_FILE = Join-Path $env:USERPROFILE '.dliu_token'
+```
+
+Use the matching `VIDEO_API_TOKEN_FILE`, `BLOG_API_TOKEN_FILE` or
+`TRIP_API_TOKEN_FILE` variable for another requester.
+PowerShell expands `$env:USERPROFILE`; a literal `%USERPROFILE%` in an
+environment-variable value is not expanded by Node. Use `Join-Path` as above.
+WSL is a separate Linux environment: a client running there looks in its Linux
+home folder, not automatically in the Windows profile.
 
 Save file and Copy token file are the only token-panel actions. Saving, copying,
 cancellation or failure leaves a valid token available for repeated exports.
@@ -105,8 +153,8 @@ page cancels a save still waiting for a destination. An operation already
 committing to disk may finish; clearing the page cannot undo it.
 
 **The file is plaintext.** Keep it private, outside source control, chat and logs.
-The browser controls filesystem permissions; on macOS/Linux you can restrict
-access locally:
+The browser controls filesystem permissions; on Windows, keep it in your own
+profile and not in a shared folder. On macOS/Linux you can restrict access locally:
 
 ```sh
 chmod 600 ~/.dliu_token
@@ -124,10 +172,12 @@ bearer in an application-global cache. Parse the credential file as data, never
 Reject missing, duplicate, unknown or malformed fields and expired credentials
 before sending any request. Raw-token-only files need a new Save file export.
 
-The default lookup is `~/.dliu_token` for the process user's home directory.
+The default lookup is the process user's home directory: `~/.dliu_token` on
+macOS/Linux and `%USERPROFILE%\.dliu_token` on Windows.
 An explicit access-token override takes precedence; an empty/invalid explicit
 override MUST fail rather than falling back to another source. An optional
-token-file override must be an absolute path: use `$HOME/.dliu_token`, not a
+token-file override must be an absolute path: use `$HOME/.dliu_token` on
+macOS/Linux or `Join-Path $env:USERPROFILE '.dliu_token'` in PowerShell, not a
 literal `~/` string in that variable. A bad selected file must not cause fallback.
 
 | Requester | Access-token override | Token-file override |
@@ -149,8 +199,9 @@ tenant/client/audience settings. Leave these unset for browser-saved credentials
 that native client is not approved by the current browser-client API guard.
 Files, Blog and Trip planner requesters do not acquire Microsoft credentials.
 
-A remote/chat-only agent cannot automatically read your Mac's file. Use only the
-remote tool's approved secret configuration, never chat or an upload to Auth.
+A remote/chat-only agent cannot automatically read your local credential file.
+Use only the remote tool's approved secret configuration, never chat or an
+upload to Auth.
 Having credentials is not authorisation to perform tasks: the user must explicitly
 authorise the intended operation, particularly writes and deletions.
 
@@ -170,7 +221,7 @@ source control, chat, logs, screenshots or verbose HTTP traces. Do not forward
 bearer credentials through arbitrary redirects or to untrusted origins. Use the
 application guide for the API address, routes, methods, schemas and errors.
 
-### Read-only curl request from the default file
+### Read-only curl request from the default file (macOS/Linux shell)
 
 Set `API_REQUEST_URL` to a trusted read-only HTTPS endpoint from the application
 guide. This example validates the saved record locally and passes the header to

@@ -1,7 +1,7 @@
 import { PublicClientApplication } from '@azure/msal-browser';
 import {
   acquireToken, createTokenDisplay, microsoftConfiguration, readConfiguration,
-  formatTokenFile, TOKEN_FILE_NAME,
+  exportGuidance, formatTokenFile, TOKEN_FILE_NAME,
 } from './token-console.mjs';
 
 const signIn = document.querySelector('#sign-in');
@@ -10,6 +10,9 @@ const save = document.querySelector('#save');
 const status = document.querySelector('#status');
 const tokenPanel = document.querySelector('#token-panel');
 const tokenField = document.querySelector('#token');
+const guidance = exportGuidance(navigator, typeof window.showSaveFilePicker === 'function');
+document.querySelector('#device-type').textContent = `Detected device: ${guidance.device}.`;
+document.querySelector('#export-instructions').textContent = guidance.instruction;
 let client;
 let config;
 let busy = false;

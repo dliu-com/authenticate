@@ -33,10 +33,10 @@ class Element {
 }
 
 let fixtureIndex = 0;
-async function fixture(t, { configured = true, acquire, clipboard, saveFilePicker } = {}) {
+async function fixture(t, { configured = true, acquire, clipboard, saveFilePicker, device = {} } = {}) {
   const elements = new Map([
     '#sign-in', '#copy-file', '#save', '#status', '#token-panel',
-    '#token', '#expires',
+    '#token', '#expires', '#device-type', '#export-instructions',
   ].map((selector) => [selector, new Element()]));
   elements.get('#copy-file').disabled = true;
   elements.get('#save').disabled = true;
@@ -65,7 +65,7 @@ async function fixture(t, { configured = true, acquire, clipboard, saveFilePicke
       }
       static revokeObjectURL(url) { revokedUrls.push(url); }
     },
-    navigator: { clipboard: { writeText: clipboard || (async () => {}) } },
+    navigator: { ...device, clipboard: { writeText: clipboard || (async () => {}) } },
     fetch: async (input, options) => {
       networkRequests.push({ input, options });
       return {
@@ -115,6 +115,34 @@ async function fixture(t, { configured = true, acquire, clipboard, saveFilePicke
     request: () => request,
     downloads, objectUrls, revokedUrls, networkRequests,
   };
+}
+
+test('UI identifies the device and renders capability-specific export instructions', async (t) => {
+  const f = await fixture(t, {
+    device: { userAgentData: { platform: 'Windows' } },
+    saveFilePicker: async () => { assert.fail('guidance must not open a file prompt'); },
+  });
+  assert.equal(f.element('device-type').textContent, 'Detected device: Windows.');
+  assert.match(f.element('export-instructions').textContent, /In Save As, enter %USERPROFILE%/);
+  assert.doesNotMatch(f.element('export-instructions').textContent, /macOS|Linux/);
+  assert.equal(f.networkRequests.length, 1);
+});
+
+test('UI gives download instructions when a Windows browser has no save picker', async (t) => {
+  const f = await fixture(t, { device: { platform: 'Win32' } });
+  assert.equal(f.element('device-type').textContent, 'Detected device: Windows.');
+  assert.match(f.element('export-instructions').textContent, /Download \.dliu_token/);
+  assert.match(f.element('export-instructions').textContent, /%USERPROFILE%\\\.dliu_token/);
+});
+
+for (const [platform, expected] of [['MacIntel', 'macOS'], ['Linux x86_64', 'Linux']]) {
+  test(`UI labels ${expected} and shows its home-directory download instructions`, async (t) => {
+    const f = await fixture(t, { device: { platform } });
+    assert.equal(f.element('device-type').textContent, `Detected device: ${expected}.`);
+    assert.match(f.element('export-instructions').textContent, /Download \.dliu_token/);
+    assert.match(f.element('export-instructions').textContent, /~\/\.dliu_token/);
+    assert.doesNotMatch(f.element('export-instructions').textContent, /%USERPROFILE%/);
+  });
 }
 
 test('simple UI retains the browser token for repeat copying and saving while clearing the SDK cache', async (t) => {
@@ -319,35 +347,37 @@ test('Save file opens the native prompt synchronously and writes token plus actu
   assert.match(f.element('status').textContent, /^Saved\./);
 });
 
-test('Chrome stripping the suggested leading dot is surfaced without discarding the complete saved token', async (t) => {
-  let written;
-  const expiresOn = new Date(Date.now() + 3_600_000);
-  const f = await fixture(t, {
-    acquire: async () => ({
-      accessToken: 'synthetic-dotless-filename', expiresOn, scopes: ['video.read'],
-    }),
-    saveFilePicker: async (options) => {
-      assert.equal(options.suggestedName, '.dliu_token');
-      return {
-        name: 'dliu_token',
-        async createWritable() {
-          return {
-            async write(text) { written = text; },
-            async close() {},
-            async abort() { assert.fail('successful save'); },
-          };
-        },
-      };
-    },
+for (const filename of ['dliu_token', '.dliu_token.txt']) {
+  test(`browser-renamed ${filename} is surfaced without discarding the complete saved token`, async (t) => {
+    let written;
+    const expiresOn = new Date(Date.now() + 3_600_000);
+    const f = await fixture(t, {
+      acquire: async () => ({
+        accessToken: 'synthetic-renamed-file-token', expiresOn, scopes: ['video.read'],
+      }),
+      saveFilePicker: async (options) => {
+        assert.equal(options.suggestedName, '.dliu_token');
+        return {
+          name: filename,
+          async createWritable() {
+            return {
+              async write(text) { written = text; },
+              async close() {},
+              async abort() { assert.fail('successful save'); },
+            };
+          },
+        };
+      },
+    });
+    await f.element('sign-in').emit('click');
+    await f.element('save').emit('click');
+    assert.equal(written, `token=synthetic-renamed-file-token\nexpires_at=${expiresOn.toISOString()}\n`);
+    assert.match(f.element('status').textContent, /Rename the file to \.dliu_token, including the leading dot/);
+    assert.equal(f.element('token').value, 'synthetic-renamed-file-token');
+    assert.equal(f.element('copy-file').disabled, false);
+    assert.equal(f.element('save').disabled, false);
   });
-  await f.element('sign-in').emit('click');
-  await f.element('save').emit('click');
-  assert.equal(written, `token=synthetic-dotless-filename\nexpires_at=${expiresOn.toISOString()}\n`);
-  assert.match(f.element('status').textContent, /Rename the file to \.dliu_token, including the leading dot/);
-  assert.equal(f.element('token').value, 'synthetic-dotless-filename');
-  assert.equal(f.element('copy-file').disabled, false);
-  assert.equal(f.element('save').disabled, false);
-});
+}
 
 test('cancelling the native file prompt keeps the token without falling back to a download', async (t) => {
   const f = await fixture(t, {
