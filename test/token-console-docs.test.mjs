@@ -136,7 +136,7 @@ test('docs distinguish Microsoft issuance, gateway verification, application aut
     "Microsoft's cached public keys", 'approved client', 'assigned-user',
     '23:59:59', '60-90 minutes', 'Clearing is not revocation',
     'clipboard history', 'temporary', 'OAuth transaction metadata',
-    'Files, Blog and Trip planner', 'live API verification',
+    'Files, Blog, Trip planner and Weiqi', 'live API verification',
   ]) assert(html.includes(text), `Missing documentation: ${text}`);
   assert.match(html, /no permission picker/i);
   assert.match(html, /token lifetime policy has been assigned/);
@@ -264,8 +264,8 @@ test('shared docs match every site scope and restrict API access to the common a
   }
   assert.match(api, /<strong>dliu API user<\/strong>/);
   assert(markdown.includes('`api.access`'));
-  assert.doesNotMatch(markdown, /`(?:video|files|blog|trip)\.access`/);
-  for (const host of ['video', 'files', 'blog', 'plan']) {
+  assert.doesNotMatch(markdown, /`(?:video|files|blog|trip|weiqi)\.access`/);
+  for (const host of ['video', 'files', 'blog', 'plan', 'weiqi']) {
     assert(api.includes(`href="https://${host}.dliu.com/docs/api"`),
       `Missing application authentication reference: ${host}`);
   }
@@ -283,12 +283,12 @@ test('shared docs match every site scope and restrict API access to the common a
     assert(text.includes(required), `Missing machine authentication boundary: ${required}`);
   }
   const chart = [...api.matchAll(/<tr data-api-site="([^"]+)">[\s\S]*?<meter min="0" max="(\d+)" value="(\d+)"/g)];
-  assert.deepEqual(chart.map(([, site]) => site), ['video', 'files', 'blog', 'trip']);
+  assert.deepEqual(chart.map(([, site]) => site), ['video', 'files', 'blog', 'trip', 'weiqi']);
   for (const [, site, total, count] of chart) {
     assert.equal(Number(total), API_PERMISSIONS.length);
     assert.equal(Number(count), API_PERMISSIONS.filter((scope) => scope.startsWith(`${site}.`)).length);
   }
-  assert.match(api, /<strong>4 apps<\/strong>/);
+  assert.match(api, /<strong>5 apps<\/strong>/);
   assert.match(api, /<strong>1 shared role<\/strong>/);
   assert.match(api, /<strong>2 export actions<\/strong>/);
   assert(api.includes(`<strong>${API_PERMISSIONS.length} permissions</strong>`));

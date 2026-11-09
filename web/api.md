@@ -36,7 +36,7 @@ Temporary OAuth transaction metadata is distinct from a token cache.
 
 ## One API user role, site-specific scopes
 
-All four sites require the shared User-only **dliu API user** role, whose token
+All five sites require the shared User-only **dliu API user** role, whose token
 value is `api.access`. Assignment permits API access across the integrated sites,
 but the role never bypasses scope checks, token validation or an application's
 existing data-access rules. It is not a Microsoft directory-administrator role.
@@ -48,6 +48,7 @@ Assign it only to the intended API operator, not to every organisation member.
 | Files | `files.read`, `files.write`, `files.delete` | https://files.dliu.com/docs/api |
 | Blog | `blog.read`, `blog.write`, `blog.delete` | https://blog.dliu.com/docs/api |
 | Trip planner | `trip.read`, `trip.write`, `trip.delete` | https://plan.dliu.com/docs/api |
+| Weiqi | `weiqi.read`, `weiqi.write`, `weiqi.delete` | https://weiqi.dliu.com/docs/api |
 
 Each scope is requested as `api://<shared-api-resource-guid>/<scope>`. The console
 does not request Microsoft Graph management permissions or the combined
@@ -186,6 +187,7 @@ literal `~/` string in that variable. A bad selected file must not cause fallbac
 | Files | `FILES_API_ACCESS_TOKEN` | `FILES_API_TOKEN_FILE` |
 | Blog | `BLOG_API_ACCESS_TOKEN` | `BLOG_API_TOKEN_FILE` |
 | Trip planner | `TRIP_API_ACCESS_TOKEN` | Uses the default file; its API guide documents supported overrides. |
+| Weiqi | None; its API guide passes the token as `TOKEN` | Uses the default file. |
 
 These variables configure local requesters, not Auth. Overrides are optional.
 Saved-file mode checks both `expires_at` and JWT `exp`, using the EARLIER expiry;
@@ -197,7 +199,7 @@ silently try another credential source.
 Video alone retains a separate native-client mode selected by explicit native
 tenant/client/audience settings. Leave these unset for browser-saved credentials;
 that native client is not approved by the current browser-client API guard.
-Files, Blog and Trip planner requesters do not acquire Microsoft credentials.
+Files, Blog, Trip planner and Weiqi requesters do not acquire Microsoft credentials.
 
 A remote/chat-only agent cannot automatically read your local credential file.
 Use only the remote tool's approved secret configuration, never chat or an

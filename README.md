@@ -14,9 +14,11 @@ PKCE, a Microsoft sign-in popup and a dedicated `/redirect.html` bridge. Microso
 issues the access token; the page only displays and explicitly exports it. There
 is no token API, custom signing key, client secret, authentication Lambda,
 database, application session or refresh-token export. Video's managed API has
-passed real credential-backed read/write verification. All four managed APIs,
-including Files, Blog and Trip planner, use the common API role and have passed
-separately authorised read-only identity checks. Those checks do not prove every
+passed real credential-backed read/write verification. Files, Blog and Trip
+planner use the common API role and have passed separately authorised read-only
+identity checks. Weiqi (added November 2026) uses the same role and has passed
+automated and token-less live checks, but not yet a check with a real token.
+Those checks do not prove every
 application operation or future availability.
 
 ### Browser-only token handling
@@ -71,7 +73,8 @@ application operation or future availability.
 There is no permission picker. The page automatically requests all currently
 configured delegated scopes: `video.read`, `video.write`, `video.delete`,
 `files.read`, `files.write`, `files.delete`, `blog.read`, `blog.write`,
-`blog.delete`, `trip.read`, `trip.write` and `trip.delete`, each explicitly
+`blog.delete`, `trip.read`, `trip.write`, `trip.delete`, `weiqi.read`,
+`weiqi.write` and `weiqi.delete`, each explicitly
 prefixed with `api://<shared-api-resource-guid>/`. It does not
 request Graph permissions or use the combined client/resource's own `/.default`.
 Microsoft consent, assignment and API authorization still apply.
@@ -89,7 +92,7 @@ request's bearer token without an application-level token cache or persistent
 store; warm Lambda memory is not guaranteed to be physically wiped when the
 invocation returns.
 
-All four managed APIs require the same User-only **dliu API user** role,
+All five managed APIs require the same User-only **dliu API user** role,
 `api.access`. It permits API access across the integrated sites, but it never
 bypasses an exact route scope or any other token-validation/data-access check.
 Only the intended API operator receives this role; ordinary organisation
@@ -322,7 +325,7 @@ Checks requiring the published console or gateway follow deployment:
 2. Expose and configure the exact delegated scopes listed above on the shared
    `dliu API` resource. Grant admin consent separately; preserve resource
    assignment-required. Use the single User-only **dliu API user** role
-   (`api.access`) for all four APIs. Preserve the existing intended user's role
+   (`api.access`) for all five APIs. Preserve the existing intended user's role
    assignment when migrating the former Video-specific role; do not assign API
    access to other website users or grant directory roles.
    Verify assigned accounts satisfy the intended `dliu.com` member restriction.

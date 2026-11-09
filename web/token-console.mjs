@@ -3,6 +3,7 @@ export const API_PERMISSIONS = Object.freeze([
   'files.read', 'files.write', 'files.delete',
   'blog.read', 'blog.write', 'blog.delete',
   'trip.read', 'trip.write', 'trip.delete',
+  'weiqi.read', 'weiqi.write', 'weiqi.delete',
 ]);
 export const TOKEN_FILE_NAME = '.dliu_token';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

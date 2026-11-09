@@ -88,7 +88,7 @@
           <div class="dg-step"><div class="dg-text"><strong>4. Save or copy</strong><small>Save the token and UTC expiry to a local file, or copy the token. It stays on this page so you can repeat either action.</small></div></div>
         </div>
         <p class="dg-note">There is no permission picker. The console requests the configured Video,
-          Files, Blog and Trip planner API scopes together. API access requires assignment to
+          Files, Blog, Trip planner and Weiqi API scopes together. API access requires assignment to
           the shared dliu API user role; ordinary website sign-in does not grant API access.</p>
       </figure>
       <h2>One logical API, multiple sites</h2>
@@ -107,9 +107,10 @@
         These reads happen in the deployment process, not in the visitor's browser or
         an Auth backend. No token, client secret or AWS credential is published.</p>
       <p class="source">Uses Microsoft's authorization-code flow with PKCE and MSAL Browser.
-        Video's managed API has passed live read/write verification. All four managed APIs,
-        including Files, Blog and Trip planner, have passed separately authorised read-only
-        identity checks. This bounded live API verification does not prove every operation
+        Video's managed API has passed live read/write verification. Files, Blog and Trip
+        planner have passed separately authorised read-only identity checks; Weiqi (added
+        November 2026) has passed its own automated and token-less live checks but not yet a
+        live check with a real token. This bounded live API verification does not prove every operation
         or future availability.</p>
     </article>
     <article id="cost" class="dl-docs">
@@ -347,10 +348,10 @@
         tool carry out an explicitly authorised task in another dliu.com app. This page
         explains the journey; the machine reference has the exact credential instructions.</p>
       <div class="dg-stats">
-        <div class="dg-stat"><span class="dg-icon" data-dg-tier="dg-app" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6h2M7 17h2"/></svg></span><div class="dg-text"><strong>4 apps</strong><small>Video, Files, Blog and Trip planner</small></div></div>
+        <div class="dg-stat"><span class="dg-icon" data-dg-tier="dg-app" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6h2M7 17h2"/></svg></span><div class="dg-text"><strong>5 apps</strong><small>Video, Files, Blog, Trip planner and Weiqi</small></div></div>
         <div class="dg-stat"><span class="dg-icon" data-dg-tier="dg-app" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></span><div class="dg-text"><strong>1 shared role</strong><small>Assigned API operator, not every website visitor</small></div></div>
         <div class="dg-stat"><span class="dg-icon" data-dg-tier="dg-private" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 3h10l6 6v12H4zM14 3v6h6M8 13h8M8 17h8"/></svg></span><div class="dg-text"><strong>2 export actions</strong><small>Save file or Copy token file</small></div></div>
-        <div class="dg-stat"><span class="dg-icon" data-dg-tier="dg-app" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 3 7v5c0 5 9 9 9 9s9-4 9-9V7zM8 12l3 3 5-6"/></svg></span><div class="dg-text"><strong>12 permissions</strong><small>Read, change and delete for each app</small></div></div>
+        <div class="dg-stat"><span class="dg-icon" data-dg-tier="dg-app" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 3 7v5c0 5 9 9 9 9s9-4 9-9V7zM8 12l3 3 5-6"/></svg></span><div class="dg-text"><strong>15 permissions</strong><small>Read, change and delete for each app</small></div></div>
       </div>
       <figure class="dg dg-tiers">
         <figcaption>From sign-in to an authorised task</figcaption>
@@ -388,20 +389,21 @@
         <p class="dg-bad">Denied: an unassigned account or missing permission does not gain access.</p>
       </figure>
       <h2>Which apps can use it?</h2>
-      <p>All four apps use the same <strong>dliu API user</strong> role, but the role never
+      <p>All five apps use the same <strong>dliu API user</strong> role, but the role never
         bypasses an operation's permission checks. Website sign-in and sharing remain
         separate and unchanged. This is not a Microsoft directory-administrator role.</p>
       <figure class="dg">
         <figcaption>Permission coverage by app</figcaption>
-        <p>Each bar shows three of the twelve requested permissions, not live API usage.</p>
+        <p>Each bar shows three of the fifteen requested permissions, not live API usage.</p>
         <div class="table-wrap">
           <table id="api-permissions">
             <thead><tr><th>App and its guide</th><th>Permission groups</th><th>Share of requested permissions</th></tr></thead>
             <tbody>
-              <tr data-api-site="video"><td><a href="https://video.dliu.com/docs/api" rel="noreferrer">Video</a></td><td>Read, change, delete</td><td><meter min="0" max="12" value="3" aria-label="Video: 3 of 12 permissions">3 of 12</meter> 3 of 12</td></tr>
-              <tr data-api-site="files"><td><a href="https://files.dliu.com/docs/api" rel="noreferrer">Files</a></td><td>Read, change, delete</td><td><meter min="0" max="12" value="3" aria-label="Files: 3 of 12 permissions">3 of 12</meter> 3 of 12</td></tr>
-              <tr data-api-site="blog"><td><a href="https://blog.dliu.com/docs/api" rel="noreferrer">Blog</a></td><td>Read, change, delete</td><td><meter min="0" max="12" value="3" aria-label="Blog: 3 of 12 permissions">3 of 12</meter> 3 of 12</td></tr>
-              <tr data-api-site="trip"><td><a href="https://plan.dliu.com/docs/api" rel="noreferrer">Trip planner</a></td><td>Read, change, delete</td><td><meter min="0" max="12" value="3" aria-label="Trip planner: 3 of 12 permissions">3 of 12</meter> 3 of 12</td></tr>
+              <tr data-api-site="video"><td><a href="https://video.dliu.com/docs/api" rel="noreferrer">Video</a></td><td>Read, change, delete</td><td><meter min="0" max="15" value="3" aria-label="Video: 3 of 15 permissions">3 of 15</meter> 3 of 15</td></tr>
+              <tr data-api-site="files"><td><a href="https://files.dliu.com/docs/api" rel="noreferrer">Files</a></td><td>Read, change, delete</td><td><meter min="0" max="15" value="3" aria-label="Files: 3 of 15 permissions">3 of 15</meter> 3 of 15</td></tr>
+              <tr data-api-site="blog"><td><a href="https://blog.dliu.com/docs/api" rel="noreferrer">Blog</a></td><td>Read, change, delete</td><td><meter min="0" max="15" value="3" aria-label="Blog: 3 of 15 permissions">3 of 15</meter> 3 of 15</td></tr>
+              <tr data-api-site="trip"><td><a href="https://plan.dliu.com/docs/api" rel="noreferrer">Trip planner</a></td><td>Read, change, delete</td><td><meter min="0" max="15" value="3" aria-label="Trip planner: 3 of 15 permissions">3 of 15</meter> 3 of 15</td></tr>
+              <tr data-api-site="weiqi"><td><a href="https://weiqi.dliu.com/docs/api" rel="noreferrer">Weiqi</a></td><td>Read, change, delete</td><td><meter min="0" max="15" value="3" aria-label="Weiqi: 3 of 15 permissions">3 of 15</meter> 3 of 15</td></tr>
             </tbody>
           </table>
         </div>

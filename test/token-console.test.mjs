@@ -80,6 +80,7 @@ test('acquisition requests all explicit site scopes, disables token caching and 
     'files.read', 'files.write', 'files.delete',
     'blog.read', 'blog.write', 'blog.delete',
     'trip.read', 'trip.write', 'trip.delete',
+    'weiqi.read', 'weiqi.write', 'weiqi.delete',
   ]);
   assert.equal(Object.isFrozen(API_PERMISSIONS), true);
   assert.equal(new Set(API_PERMISSIONS).size, API_PERMISSIONS.length);
