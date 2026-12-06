@@ -36,7 +36,7 @@ Temporary OAuth transaction metadata is distinct from a token cache.
 
 ## One API user role, site-specific scopes
 
-All five sites require the shared User-only **dliu API user** role, whose token
+All integrated APIs require the shared User-only **dliu API user** role, whose token
 value is `api.access`. Assignment permits API access across the integrated sites,
 but the role never bypasses scope checks, token validation or an application's
 existing data-access rules. It is not a Microsoft directory-administrator role.
@@ -49,11 +49,34 @@ Assign it only to the intended API operator, not to every organisation member.
 | Blog | `blog.read`, `blog.write`, `blog.delete` | https://blog.dliu.com/docs/api |
 | Trip planner | `trip.read`, `trip.write`, `trip.delete` | https://plan.dliu.com/docs/api |
 | Weiqi | `weiqi.read`, `weiqi.write`, `weiqi.delete` | https://weiqi.dliu.com/docs/api |
+| Home | `home.read`, `home.write` | Managed API: https://eyw0wnvbv6.execute-api.eu-west-1.amazonaws.com |
+| Traffic | `traffic.read` | Read-only dashboard data; use the Traffic app's published API guide for its managed API URL and routes. |
 
 Each scope is requested as `api://<shared-api-resource-guid>/<scope>`. The console
 does not request Microsoft Graph management permissions or the combined
 client/resource's own `/.default`. The application's guide defines the exact
 scope for each operation and additional data-access restrictions.
+
+Home's two Admin-only delegated scopes require administrator consent:
+`home.read` covers status/video and `home.write` covers camera/light commands.
+Auth requests both scopes automatically alongside the other sixteen configured scopes.
+Obtain and export a NEW token after Auth publication; an existing export cannot
+acquire these claims. Home's deployed managed API base URL is
+https://eyw0wnvbv6.execute-api.eu-west-1.amazonaws.com. Its `GET /api/me` identity
+route requires `home.read`, the approved shared client and `api.access`. The
+gateway verifies Microsoft's JWT and Lambda enforces the client, role and exact
+scope. Send the bearer token only to this managed HTTPS API, not the website
+origin. No Home delete scope is requested. Home remains a separate cookie-auth
+website. Device operations remain disabled pending positive acceptance; token
+acquisition does not prove device functionality or availability of APIs still in
+development. Application guides, not Auth, define the other implemented routes.
+
+Traffic's `traffic.read` scope is read-only and covers data visible in the
+signed-in Traffic dashboard. No Traffic write or delete scope is requested.
+The Traffic app owns its API Gateway routes, deployed URL and API guide; follow
+that guide for the actual HTTPS endpoint and route. Adding the scope to Auth
+does not itself establish that the managed API is deployed or prove its access
+checks; the Traffic app documents and operates those.
 
 API access does not replace website sign-in, cookies or sharing links. Other
 organisation users can use standard webpages without this role; a website

@@ -74,10 +74,28 @@ There is no permission picker. The page automatically requests all currently
 configured delegated scopes: `video.read`, `video.write`, `video.delete`,
 `files.read`, `files.write`, `files.delete`, `blog.read`, `blog.write`,
 `blog.delete`, `trip.read`, `trip.write`, `trip.delete`, `weiqi.read`,
-`weiqi.write` and `weiqi.delete`, each explicitly
+`weiqi.write`, `weiqi.delete`, `home.read`, `home.write` and the read-only
+`traffic.read`, each explicitly
 prefixed with `api://<shared-api-resource-guid>/`. It does not
 request Graph permissions or use the combined client/resource's own `/.default`.
 Microsoft consent, assignment and API authorization still apply.
+
+Home's two Admin-only delegated scopes require administrator consent:
+`home.read` covers status/video and `home.write` covers camera/light commands.
+Auth's scope acquisition support is implemented. Home's deployed managed API is
+https://eyw0wnvbv6.execute-api.eu-west-1.amazonaws.com; `GET /api/me` requires
+`home.read`, the approved shared client and `api.access`. Obtain and export a new
+token after Auth publication; an existing export cannot acquire these scopes.
+No Home delete scope is requested. Home remains a separate cookie-auth website;
+API access does not replace its website session. Device operations remain
+disabled pending positive acceptance; token acquisition does not prove device
+functionality or availability of APIs still in development.
+
+Traffic's `traffic.read` scope grants read-only access to data visible in its
+signed-in dashboard. Auth requests no Traffic write or delete permission. The
+Traffic app owns its API Gateway routes, managed API URL and API reference; use
+that published reference for endpoint details. Obtain and export a fresh token
+after Auth publication; existing token files do not gain the new scope.
 
 The home page focuses on Microsoft sign-in, actual expiry and repeat save/copy.
 API permissions and technical explanations are kept in Docs. The page does not
@@ -92,7 +110,7 @@ request's bearer token without an application-level token cache or persistent
 store; warm Lambda memory is not guaranteed to be physically wiped when the
 invocation returns.
 
-All five managed APIs require the same User-only **dliu API user** role,
+All integrated managed APIs require the same User-only **dliu API user** role,
 `api.access`. It permits API access across the integrated sites, but it never
 bypasses an exact route scope or any other token-validation/data-access check.
 Only the intended API operator receives this role; ordinary organisation
@@ -325,7 +343,7 @@ Checks requiring the published console or gateway follow deployment:
 2. Expose and configure the exact delegated scopes listed above on the shared
    `dliu API` resource. Grant admin consent separately; preserve resource
    assignment-required. Use the single User-only **dliu API user** role
-   (`api.access`) for all five APIs. Preserve the existing intended user's role
+   (`api.access`) for all integrated APIs. Preserve the existing intended user's role
    assignment when migrating the former Video-specific role; do not assign API
    access to other website users or grant directory roles.
    Verify assigned accounts satisfy the intended `dliu.com` member restriction.

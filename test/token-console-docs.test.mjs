@@ -136,7 +136,7 @@ test('docs distinguish Microsoft issuance, gateway verification, application aut
     "Microsoft's cached public keys", 'approved client', 'assigned-user',
     '23:59:59', '60-90 minutes', 'Clearing is not revocation',
     'clipboard history', 'temporary', 'OAuth transaction metadata',
-    'Files, Blog, Trip planner and Weiqi', 'live API verification',
+    'Files, Blog, Trip planner, Weiqi, Home and Traffic', 'live API verification',
   ]) assert(html.includes(text), `Missing documentation: ${text}`);
   assert.match(html, /no permission picker/i);
   assert.match(html, /token lifetime policy has been assigned/);
@@ -283,15 +283,36 @@ test('shared docs match every site scope and restrict API access to the common a
     assert(text.includes(required), `Missing machine authentication boundary: ${required}`);
   }
   const chart = [...api.matchAll(/<tr data-api-site="([^"]+)">[\s\S]*?<meter min="0" max="(\d+)" value="(\d+)"/g)];
-  assert.deepEqual(chart.map(([, site]) => site), ['video', 'files', 'blog', 'trip', 'weiqi']);
+  assert.deepEqual(chart.map(([, site]) => site), ['video', 'files', 'blog', 'trip', 'weiqi', 'home', 'traffic']);
   for (const [, site, total, count] of chart) {
     assert.equal(Number(total), API_PERMISSIONS.length);
     assert.equal(Number(count), API_PERMISSIONS.filter((scope) => scope.startsWith(`${site}.`)).length);
   }
-  assert.match(api, /<strong>5 apps<\/strong>/);
+  assert.match(api, /<strong>7 apps<\/strong>/);
   assert.match(api, /<strong>1 shared role<\/strong>/);
   assert.match(api, /<strong>2 export actions<\/strong>/);
   assert(api.includes(`<strong>${API_PERMISSIONS.length} permissions</strong>`));
+  const homeRow = api.match(/<tr data-api-site="home">([\s\S]*?)<\/tr>/)[1];
+  assert.match(homeRow, /href="https:\/\/eyw0wnvbv6\.execute-api\.eu-west-1\.amazonaws\.com"/);
+  assert.match(homeRow, /no delete/);
+  assert.match(markdown, /Home's two Admin-only delegated scopes require administrator consent/);
+  assert.match(markdown, /`home\.read` covers status\/video and `home\.write` covers camera\/light commands/);
+  assert.match(markdown, /Auth requests both scopes automatically alongside the other sixteen configured scopes/);
+  assert.match(markdown, /https:\/\/eyw0wnvbv6\.execute-api\.eu-west-1\.amazonaws\.com/);
+  assert.match(markdown, /`GET \/api\/me` identity\s+route requires `home\.read`, the approved shared client and `api\.access`/);
+  assert.match(markdown, /Device operations remain disabled pending positive acceptance/);
+  assert.match(api, /Device operations remain disabled pending positive acceptance/);
+  assert.doesNotMatch(markdown, /managed endpoint not yet published|scope acquisition prepared/);
+  assert.match(api, /Home remains a separate cookie-auth website/);
+  assert.doesNotMatch(markdown, /`home\.delete`/);
+  const trafficRow = api.match(/<tr data-api-site="traffic">([\s\S]*?)<\/tr>/)[1];
+  assert.match(trafficRow, /read dashboard data; no change or delete/i);
+  assert.match(markdown, /\| Traffic \| `traffic\.read` \|/);
+  assert.match(markdown, /read-only and covers data visible in the\s+signed-in Traffic dashboard/);
+  assert.match(markdown, /Traffic app owns its API Gateway routes, deployed URL and API guide/);
+  assert.doesNotMatch(markdown, /`traffic\.(?:write|delete)`/);
+  assert.doesNotMatch(api, /traffic\.(?:write|delete)/);
+  assert.match(api, /<strong>18 permissions<\/strong>/);
 });
 
 test('human diagram cards and statistics have icons, reusing Architecture icons for the same services', async () => {
