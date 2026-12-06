@@ -307,7 +307,9 @@ test('shared docs match every site scope and restrict API access to the common a
   assert.doesNotMatch(markdown, /`home\.delete`/);
   const trafficRow = api.match(/<tr data-api-site="traffic">([\s\S]*?)<\/tr>/)[1];
   assert.match(trafficRow, /read dashboard data; no change or delete/i);
+  assert.match(trafficRow, /href="https:\/\/traffic\.dliu\.com\/docs\/api\.md"/);
   assert.match(markdown, /\| Traffic \| `traffic\.read` \|/);
+  assert.match(markdown, /https:\/\/traffic\.dliu\.com\/docs\/api\.md/);
   assert.match(markdown, /read-only and covers data visible in the\s+signed-in Traffic dashboard/);
   assert.match(markdown, /Traffic app owns its API Gateway routes, deployed URL and API guide/);
   assert.doesNotMatch(markdown, /`traffic\.(?:write|delete)`/);

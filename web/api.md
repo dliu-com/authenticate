@@ -50,7 +50,7 @@ Assign it only to the intended API operator, not to every organisation member.
 | Trip planner | `trip.read`, `trip.write`, `trip.delete` | https://plan.dliu.com/docs/api |
 | Weiqi | `weiqi.read`, `weiqi.write`, `weiqi.delete` | https://weiqi.dliu.com/docs/api |
 | Home | `home.read`, `home.write` | Managed API: https://eyw0wnvbv6.execute-api.eu-west-1.amazonaws.com |
-| Traffic | `traffic.read` | Read-only dashboard data; use the Traffic app's published API guide for its managed API URL and routes. |
+| Traffic | `traffic.read` | Read-only dashboard data; https://traffic.dliu.com/docs/api.md |
 
 Each scope is requested as `api://<shared-api-resource-guid>/<scope>`. The console
 does not request Microsoft Graph management permissions or the combined
